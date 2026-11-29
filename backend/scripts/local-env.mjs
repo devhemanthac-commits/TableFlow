@@ -10,7 +10,7 @@ if (!secret) {
 }
 if (secret.length < 32) throw Error('AUTH_SECRET must contain at least 32 characters');
 const vars = { APP_ENV: 'development', APP_ORIGIN: process.env.APP_ORIGIN, AUTH_SECRET: secret,
-  AI_ENABLED: process.env.AI_ENABLED, GEMINI_API_KEY: process.env.GEMINI_API_KEY, GEMINI_MODEL: process.env.GEMINI_MODEL };
+  AI_ENABLED: process.env.AI_ENABLED, WISPRFLOW_API_KEY: process.env.WISPRFLOW_API_KEY };
 for (const value of Object.values(vars)) {
   if (/[\r\n"\\]/.test(value ?? '')) throw Error('Invalid local environment value');
 }

@@ -1,0 +1,6 @@
+# Copy to backend/.dev.vars for host Wrangler. Generate a random >=32 byte secret.
+APP_ENV=development
+APP_ORIGIN=http://localhost:5173
+AUTH_SECRET=
+AI_ENABLED=false
+WISPRFLOW_API_KEY=YOUR_WISPRFLOW_API_KEY_HERE

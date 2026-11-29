@@ -49,28 +49,19 @@ test('AI disabled or unauthorized returns before any catalog or provider access'
   assert.equal((await ai(request(),{AI_ENABLED:'true'},{role:'cashier'})).status,403);
 });
 
-test('model suggestions retain missing phrases and cannot change prices or write orders', async t => {
-  const original = 'दो चाय, एक लस्सी';
-  const line = {phrase:'दो चाय',menuItemId:'chai',quantity:2,modifications:[]};
-  let generated = {lines:[line]};
+test("transcript matching uses the restaurant menu and keeps unmatched words for review", async () => {
+  const original = '2 Masala chai and one unknown snack';
   const { native } = connect();
   try {
     init(native);
     const env = {
-      AI_ENABLED:'true', GEMINI_API_KEY:'unit-test-only',
+      AI_ENABLED:'true', WISPRFLOW_API_KEY:'unit-test-only',
       DB: {prepare(sql) {return {bind(rid) {return {all() {return {results:native.prepare(sql).all(rid)};}};}};}}
     };
-    t.mock.method(globalThis,'fetch', async () => Response.json({ candidates:[{
-      finishReason:'STOP',content:{parts:[{text:JSON.stringify(generated)}]}
-    }]}));
-    const draft = () => ai(post('interpret',{transcript:original}),env,{role:'waiter',restaurantId:'r1'});
-    assert.deepEqual(await (await draft()).json(),{
-      items:[{menuItemId:'chai',quantity:2,modifications:[]}],unmatched:[', एक लस्सी']
+    const response = await ai(post('interpret',{transcript:original}),env,{role:'waiter',restaurantId:'r1'});
+    assert.deepEqual(await response.json(), {
+      items:[{menuItemId:'chai',quantity:2,modifications:[]}],unmatched:['and one unknown snack']
     });
-    generated = {lines:[{...line,unitPricePaise:5}]};
-    assert.equal((await draft()).status,502);
-    generated = {lines:[{...line,menuItemId:'unlisted'}]};
-    assert.deepEqual((await (await draft()).json()).items,[]);
     assert.equal(native.prepare('SELECT count(*) AS n FROM tickets').get().n,0);
   } finally {native.close();}
 });
