@@ -1,0 +1,72 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      APP_ORIGIN: http://localhost:5173
+      WRANGLER_SEND_METRICS: "false"
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - d1_state:/state
+      - ./backend/src:/app/src:ro
+      - ./backend/migrations:/app/migrations:ro
+      - ./backend/scripts:/app/scripts:ro
+      - ./backend/tests:/app/tests:ro
+      - ./backend/seed.sql:/app/seed.sql:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      start_period: 120s
+      retries: 12
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: development
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      API_PROXY_TARGET: http://backend:8787
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/index.html:/app/index.html:ro
+      - vite_cache:/app/node_modules/.vite
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  e2e:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: browser-tests
+    network_mode: "service:frontend"
+    depends_on:
+      frontend:
+        condition: service_healthy
+  load:
+    profiles: ["test"]
+    image: grafana/k6:1.0.0
+    network_mode: "service:frontend"
+    volumes:
+      - ./testing:/tests:ro
+    command: run /tests/load.js
+    depends_on:
+      frontend:
+        condition: service_healthy
+volumes:
+  d1_state:
+  vite_cache:

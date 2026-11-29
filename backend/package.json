@@ -1,0 +1,26 @@
+{
+  "name": "tableflow-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --ip 0.0.0.0 --port 8787 --persist-to /state/d1",
+    "migrate": "wrangler d1 migrations apply DB --local --persist-to /state/d1",
+    "seed": "wrangler d1 execute DB --local --persist-to /state/d1 --file seed.sql",
+    "test": "vitest run && node --test tests/boundaries.mjs tests/contention.mjs scripts/check-staff-schema.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "better-auth": "^1.5.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.1",
+    "typescript-eslint": "^8.46.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.77.0"
+  }
+}
