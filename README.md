@@ -2,6 +2,10 @@
 
 TableFlow lets a waiter take an order in the guest’s language, check it against the restaurant’s menu and send a confirmed ticket to the kitchen. The cashier can follow the live bill and print a receipt at checkout. Each staff account belongs to one restaurant.
 
+## Hackathon quick start
+
+The repository is public. With Docker Desktop running, use `docker compose up --build` and open **http://localhost:5173**. No `.env` file or external API key is required for manual ordering. Development sign-in details are below. Voice API transcription requires a Wispr key and is optional.
+
 ## Run locally
 
 Start Docker Desktop in Linux container mode, or run Docker Engine with the Compose plugin. From the directory containing `docker-compose.yml`, run:
